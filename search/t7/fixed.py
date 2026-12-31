@@ -14,9 +14,12 @@ def ordinary(n, source, parent_seed, retained):
     lifted = refine(m, rows, w, 2, parent_seed, retained, integers)
     m *= 2
     rng = np.random.default_rng(parent_seed + 1)
-    shift = rng.integers(0, m, size=(len(lifted), 1), dtype=np.int64)
-    new = (n * lifted.astype(np.int64) + shift) // m
-    rows = np.unique(canonical(n, new), axis=0)
+    batches = []
+    for _ in range(2):
+        shift = rng.integers(0, m, size=(len(lifted), 1), dtype=np.int64)
+        new = (n * lifted.astype(np.int64) + shift) // m
+        batches.append(canonical(n, new))
+    rows = np.unique(np.vstack(batches), axis=0)
     return rows[rows[:, -1] < n]
 
 
@@ -61,11 +64,11 @@ def run(source, output):
     points = refine(old, parent, w, 2, 1771, 4950, integers)
     print("reference grid", 2 * old, "columns", len(points), flush=True)
     weights, price, _ = master(2 * old, points)
-    n = 7936
-    full, mass = full_rows(n, points, weights, price, 616, 481, 10.0, 7, 9)
+    n = 8128
+    full, mass = full_rows(n, points, weights, price, 650, 481, 10.0, 5, 9)
     linear_price = np.interp(np.arange(n + 1) * 6144 / n, np.arange(6145), price)
     limits = capacities(n, full, mass, linear_price)
-    rows = ordinary(n, source, 8015, 4880)
+    rows = ordinary(n, source, 8827, 4980)
     budget = 8192 - len(full)
     if budget < 1:
         raise ValueError("too many full-span rows")

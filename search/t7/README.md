@@ -1,6 +1,6 @@
 # Seven-mark search
 
-The [released mixture](../../certificates/t7/lower.json) certifies a limiting coverage of at least **74343003956652563937/79360000003203128320**. The benchmark multiplies this by one billion and rounds down, giving **936781803**. There are 8192 positive integer weights on a grid of span 7936.
+The [released mixture](../../certificates/t7/lower.json) certifies a limiting coverage of at least **402865777247607719/430052910053520384**. The benchmark multiplies this by one billion and rounds down, giving **936781888**. There are 8192 positive integer weights on a grid of span 8128.
 
 ## Exact replay
 
@@ -8,10 +8,10 @@ Run these commands from the repository root. Python 3.10 or later suffices. Both
 
 ~~~sh
 python -I -B -O search/t7/audit.py --self-test
-python -I -B -O search/t7/audit.py --expect 936781803
+python -I -B -O search/t7/audit.py --expect 936781888
 ~~~
 
-The second command reports the exact fraction, the weight sum, the maximum load and a maximizing coordinate. It also prints the SHA-256 of the certificate. The release copy has hash 3da793da2b09ff3991fd8b4881870b59c2ba3e9190a12c112d8530d7ef90016d.
+The second command reports the exact fraction, the weight sum, the maximum load and a maximizing coordinate. It also prints the SHA-256 of the certificate. The release copy has hash 4cbbf36e5347522d967a5f14f9fb835494b73fe73b2a48eae960d2d511d8b74c.
 
 An independent comparison uses BeatArXiv at revision [c1cbeef9](https://github.com/beatarxiv/beatarxiv/tree/c1cbeef96cafa7d02f9193cd6c6af884e6ba817e). With that checkout at the path named by BEATARXIV_ROOT, run
 
@@ -51,17 +51,19 @@ A one-environment replay uses the same command without **--after balanced**, sta
 
 The search reweights the seed and adds local perturbations with favorable dual prices. Single marks, groups of marks and random subsets can move. Patterns are translated and folded under reflection. The balanced stage and the two subsequent refinement stages give short rows and full-span rows separate priorities, damping the influence of large price jumps on rare endpoint links. This pricing rule is heuristic. Each saved candidate uses positive weights rounded at scale $10^{16}$ and is ranked by its exact coverage.
 
-### Last search stage on span 7936
+### Last search stage on span 8128
 
-After the span-3072 stage the code uses two dyadic refinements. The first takes 4950 parent rows with seed 1771 and solves the full span-6144 conic problem once. The resulting masses and dual prices guide a separate construction of the full-span rows. The second takes 4880 parent rows from span 3072 with seed 8015. After merging duplicates within that refinement, the code draws an integer shift $u$ uniformly from 0 through 6143 with seed 8016, independently across rows. It uses that shift for all seven coordinates within the row and replaces each coordinate $x$ by $\lfloor(7936 x + u)/6144\rfloor$. It folds the rows by reflection, merges duplicates and keeps only ordinary rows of span less than 7936. The common-shift step is heuristic.
+After the span-3072 stage the code uses two dyadic refinements. The first takes 4950 parent rows with seed 1771 and solves the full span-6144 conic problem once. The resulting masses and dual prices guide a separate construction of the full-span rows. The second takes 4980 parent rows from span 3072 with seed 8827. After merging duplicates within that refinement, the code initializes one random stream with seed 8828 and makes two passes. In each pass it draws a fresh integer shift $u$ uniformly from 0 through 6143, independently across rows. It uses that shift for all seven coordinates within the row and replaces each coordinate $x$ by $\lfloor(8128 x + u)/6144\rfloor$. It folds the rows by reflection, merges duplicates and keeps only ordinary rows of span less than 8128. The common-shift step is heuristic.
 
-The reference full-span rows have five interior marks. Folding an interior position $x$ to $\min(x,N-x)$ records the endpoint links in one half of the interval. The search targets 616 equally weighted rows. It rounds the smoothed folded counts to give exactly $4\cdot 616$ side sites and $616$ central sites. The smoothing uses a Gaussian with standard deviation 10.0 grid steps. A systematic sample of reference rows initializes their positions by rank. In each of 7 sweeps, five linear assignment problems redistribute the prescribed sites and choose their orientations according to pair prices. Sampling and site permutation use seed 481.
+The reference full-span rows have five interior marks. Folding an interior position $x$ to $\min(x,N-x)$ records the endpoint links in one half of the interval. The search targets 650 equally weighted rows. It rounds the smoothed folded counts to give exactly $4\cdot 650$ side sites and $650$ central sites. The smoothing uses a Gaussian with standard deviation 10.0 grid steps. A systematic sample of reference rows initializes their positions by rank. In each of 5 sweeps, five linear assignment problems redistribute the prescribed sites and choose their orientations according to pair prices. Sampling and site permutation use seed 481.
 
-The code then splits a small number of rows to smooth isolated jumps in the integer link profile. On either side of a jump, the $j$th site of the higher side can transfer a fraction $(h+1-j)/(2h+1)$ to its mirror site across the jump. Here $1\le j\le h\le 9$, and the width is restricted near other jumps. A shared uniform threshold realizes all split probabilities on any one row. This gives 666 full-span rows of total mass $1/2$.
+Before the first sweep and after every sweep, a second search redistributes these folded sites in rank order. Write $m=N/2$. For $r$ rows use each integer in $(a,d]$ and $(b,c]$ once for side sites, allowing overlap. Use $(e,m]$ and $(f,m)$ for central sites. Setting $d=4r+a+b-c$ and $f=N-1-r-e$ enforces the two totals. Coordinate search moves the band boundaries using interpolated pair prices and a predicted cost for each smoothed jump. This proxy ranks candidates. It does not enter the exact verification.
+
+The code then splits a small number of rows to smooth isolated jumps in the integer link profile. On either side of a jump, the $j$th site of the higher side can transfer a fraction $(h+1-j)/(2h+1)$ to its mirror site across the jump. Here $1\le j\le h\le 9$, and the width is restricted near other jumps. A shared uniform threshold realizes all split probabilities on any one row. This gives 704 full-span rows of total mass $1/2$.
 
 Fix those rows. Let $q_i$ be the link differences defined below and $q_i^+=\max(q_i,0)$. For any $r_i\in[0,1]$, it suffices to reserve slack $q_i^+ r_i^2$ at knot $i$ and $q_i^+(1-r_i)^2$ at knot $i+1$. Take the larger of the two reservations at a shared knot. The square-root inequality below then holds on every interval. With positive knot prices $p_i$, the choice $r_i=p_{i+1}/(p_i+p_{i+1})$ minimizes the price of that interval's reservation alone. The implementation uses interpolated reference prices with boundary factors removed and a small positive floor.
 
-After subtracting these reservations and the loads of the fixed rows, all remaining constraints are linear in the ordinary masses. The first LP uses the entire ordinary support. The second LP reweights the 7526 heaviest ordinary rows. The code rounds the combined weights, computes the true peak and keeps the better exact coverage. The final certificate does not depend on the estimated prices or on numerical feasibility of the search solver.
+After subtracting these reservations and the loads of the fixed rows, all remaining constraints are linear in the ordinary masses. The first LP uses the entire ordinary support. The second LP reweights the 7488 heaviest ordinary rows. The code rounds the combined weights, computes the true peak and keeps the better exact coverage. The final certificate does not depend on the estimated prices or on numerical feasibility of the search solver.
 
 
 

@@ -146,10 +146,16 @@ def full_rows(n, points, weights, prices, count, seed, sigma, sweeps, radius):
     guide = PchipInterpolator(np.arange(old + 1), prices)
     p = np.maximum(guide(np.arange(n + 1) * old / n), 0.0)
     rows, rng = initial(n, points, weights, prices, count, seed, sigma)
+    from bands import Bands
+    search = Bands(n, count, p, radius)
+    e = (n - 1 - count) // 2 - max(2 * radius, round(0.003 * n))
+    v = np.array([round(0.0387 * n), round(0.0678 * n), round(0.1076 * n), e], dtype=int)
+    rows, v = search.optimize(rows, v)
     for _ in range(sweeps):
         order = np.array([1, 2, 4, 5])[np.argsort(rng.random((count, 4)), axis=1)]
         for site in rng.permutation(5):
             column = order[:, site] if site < 4 else np.full(count, 3)
             match(n, rows, column, p)
         rows.sort(axis=1)
+        rows, v = search.optimize(rows, v)
     return split(n, rows, np.full(count, 0.5 / count), p, radius)

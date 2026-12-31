@@ -7,11 +7,11 @@ We give **two-sided bounds for six and seven marks**. Each lower certificate is 
 | Marks | Coverage interval (ppb) | Width at most (ppb) | Lower score gain | Gap closed at least |
 | ---: | ---: | ---: | ---: | ---: |
 | 6 | [977569412, 977570232] | 818.535 | +3339 | 85.50% |
-| 7 | [936781803, 936782685] | 880.602 | +23146 | 97.51% |
+| 7 | [936781888, 936782685] | 795.924 | +23231 | 97.75% |
 
 Interval endpoints in the table are rounded outwards. The widths are upper estimates calculated from the exact fractions before rounding. A part per billion (ppb) means $10^{-9}$ in covered fraction. The gain in the BeatArXiv score is the difference of the two lower endpoints after flooring in ppb.
 
-Both intervals have relative width below one part per million. Dividing the width by the lower endpoint gives at most 0.837316 ppm for six and 0.940029 ppm for seven.
+Both intervals have relative width below one part per million. Dividing the width by the lower endpoint gives at most 0.837316 ppm for six and 0.849636 ppm for seven.
 
 The comparison uses [BeatArXiv at c1cbeef9](https://github.com/beatarxiv/beatarxiv/tree/c1cbeef96cafa7d02f9193cd6c6af884e6ba817e). Its lower records were **977566073** for [six marks](https://github.com/beatarxiv/beatarxiv/pull/232) and **936758657** for [seven](https://github.com/beatarxiv/beatarxiv/pull/231), both by Xiao Cui. The reference upper prices are from [Alexander Richard Towell](https://github.com/beatarxiv/beatarxiv/pull/189). The gap closed is measured against these exact rational endpoints. The bounds leave both values open and give no threshold or explicit packing for any specified finite $U$.
 
@@ -60,7 +60,7 @@ To evaluate another file, supply its path, for example `python -I -B check.py ne
 | Marks | Lower mixture | Upper prices |
 | ---: | --- | --- |
 | 6 | [59181853298387150104835915/60539796480385539185773056](certificates/t6/lower.json) | [834193264099931/853333333332992](certificates/t6/upper.json) |
-| 7 | [74343003956652563937/79360000003203128320](certificates/t7/lower.json) | [11990818333490661/12799999970632960](certificates/t7/upper.json) |
+| 7 | [402865777247607719/430052910053520384](certificates/t7/lower.json) | [11990818333490661/12799999970632960](certificates/t7/upper.json) |
 
 ## Why the certificates work
 

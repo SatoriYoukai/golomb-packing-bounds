@@ -9,7 +9,7 @@ The lower check adds every pair's load on its one or two incident cells and take
 | Marks | Span | Positive rows | Maximum load | Maximizing position |
 | ---: | ---: | ---: | ---: | ---: |
 | 6 | 4608 | 8110 | 39413930000251002074071/3941393 | 4377969081/3941393 |
-| 7 | 7936 | 8192 | 10000000000403620 | 2 |
+| 7 | 8128 | 8192 | 10000000000014192 | 1 |
 
 The six-mark maximum lies inside a cell. Checking just the knots would underestimate this load. The [manifest](../manifest.json) contains the knot maxima and exact coverage fractions. Run `python -I -B benchmarks/compare.py` after `python -I -B check.py` for the exact widths and relative errors against the pinned records.
 
@@ -24,11 +24,11 @@ The seven-mark minimum differs from the numerical target of $10^{13}$. Using tha
 
 ## Wall times
 
-Single-threaded runs on a shared AMD Ryzen 7 5800, Windows x64, Python 3.10.11 and MSVC 19.43.34810. Times vary with system load. The upper times include process launch and Python checks. The last three rows are from the same verification series. A later pass of the default integrated checker after a file-read guard change took 1.61 s and 6.12 s for the two upper files and visited exactly the same numbers of boxes.
+Single-threaded runs on a shared AMD Ryzen 7 5800, Windows x64, Python 3.10.11 and MSVC 19.43.34810. Times vary with system load. The upper times include process launch and Python checks. The last three rows are from the same verification series. A later pass of the default integrated checker after a file-read guard change took 1.78 s and 6.75 s for the two upper files and visited exactly the same numbers of boxes.
 
 | Check | Six-mark seconds | Seven-mark seconds | Six-mark boxes | Seven-mark boxes |
 | --- | ---: | ---: | ---: | ---: |
-| Python, lower certificates | 0.21 | 0.25 | — | — |
+| Python, lower certificates | 0.22 | 0.29 | — | — |
 | Primary upper checker | 1.55 | 5.55 | 52,483,662 | 141,731,694 |
 | Primary upper checker, both orientations | 2.91 | 12.91 | 107,850,878 | 310,026,928 |
 | Independent upper checker | 2.70 | 7.81 | 46,197,065 | 100,609,731 |

@@ -26,15 +26,15 @@
   "certificates/t7/lower.json": {
     "kind": "lower",
     "marks": 7,
-    "grid": 7936,
+    "grid": 8128,
     "rows": 8192,
-    "total_weight": 3540143045554883997,
-    "peak": "10000000000403620",
-    "peak_at": "2",
-    "max_knot": 10000000000403620,
-    "coverage": "74343003956652563937/79360000003203128320",
-    "floor_ppb": 936781803,
-    "sha256": "3da793da2b09ff3991fd8b4881870b59c2ba3e9190a12c112d8530d7ef90016d"
+    "total_weight": 3625791995228469471,
+    "peak": "10000000000014192",
+    "peak_at": "1",
+    "max_knot": 10000000000014192,
+    "coverage": "402865777247607719/430052910053520384",
+    "floor_ppb": 936781888,
+    "sha256": "4cbbf36e5347522d967a5f14f9fb835494b73fe73b2a48eae960d2d511d8b74c"
   },
   "certificates/t7/upper.json": {
     "kind": "upper",

@@ -39,7 +39,7 @@ STAGES = [
     Stage("balanced", 15, 731, 1500, 900),
     Stage("span1536", 5, 882, 3100, 1300, 2, 1510, False),
     Stage("span3072", 2, 1221, 5500, 2300, 2, 2850, False),
-    Stage("span7936", 0, 0, 0, 0),
+    Stage("span8128", 0, 0, 0, 0),
 ]
 
 
@@ -60,7 +60,7 @@ def source(path, work):
 
 
 def run(stage, previous, output):
-    if stage.name == "span7936":
+    if stage.name == "span8128":
         from fixed import run as fixed_run
         return fixed_run(previous, output)
     n, points, w = load(previous)

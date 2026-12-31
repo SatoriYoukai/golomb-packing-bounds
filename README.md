@@ -15,9 +15,13 @@ Both intervals have relative width below one part per million. Dividing the widt
 
 The comparison uses [BeatArXiv at c1cbeef9](https://github.com/beatarxiv/beatarxiv/tree/c1cbeef96cafa7d02f9193cd6c6af884e6ba817e). Its lower records were **977566073** for [six marks](https://github.com/beatarxiv/beatarxiv/pull/232) and **936758657** for [seven](https://github.com/beatarxiv/beatarxiv/pull/231), both by Xiao Cui. The reference upper prices are from [Alexander Richard Towell](https://github.com/beatarxiv/beatarxiv/pull/189). The gap closed is measured against these exact rational endpoints. The bounds leave both values open and give no threshold or explicit packing for any specified finite $U$.
 
+## Larger mixtures and finer prices
+
+The [research appendix](extensions/README.md) narrows the relative widths to at most **0.585515 ppm** for six marks and **0.564624 ppm** for seven. It uses 4096-grid prices and mixtures that exceed the benchmark limits of 8192 rows and one MiB. The table above and the browser checker use the submission-sized files. A [staged numerical replay](benchmarks/replay.md) reproduced the four files in the main manifest byte for byte.
+
 ## Check a lower bound in a browser
 
-Open [the offline page](docs/index.html) from a downloaded copy of this repository. It embeds both lower certificates, evaluates their interval maxima exactly, and accepts another certificate from a local file. English and Chinese are available. The [browser guide](browser/README.md) includes an example that can be checked by hand.
+Open the [live checker](https://satoriyoukai.github.io/golomb-packing-bounds/) or [the offline page](docs/index.html) from a downloaded copy of this repository. It embeds both lower certificates, evaluates their interval maxima exactly, and accepts another certificate from a local file. English and Chinese are available. The [browser guide](browser/README.md) includes an example that can be checked by hand.
 
 ## Check all four bounds
 

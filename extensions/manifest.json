@@ -1,0 +1,97 @@
+{
+  "t6/6912.json": {
+    "kind": "lower",
+    "sha256": "4d3064c9691a5d36dba59a9c8290d7101da39bce37e44cff8dcc334ed88574c8",
+    "bytes": 2353012,
+    "marks": 6,
+    "span": 6912,
+    "rows": 38796,
+    "unique_rows": 38796,
+    "total_weight": 4504640843203947962,
+    "peak": "33782490000349627459255/3378249",
+    "peak_locations": [
+      "6473620624/3378249"
+    ],
+    "max_knot": "10000000000050903",
+    "coverage": "845433245772938555482141/864831744008950462956928",
+    "ppb": 977569627
+  },
+  "t7/12288.json": {
+    "kind": "lower",
+    "sha256": "ed4f3a751aa72e596da9241d9422c05d85ca2a79b3b0bd2f13b07e20936a5ccf",
+    "bytes": 5408781,
+    "marks": 7,
+    "span": 12288,
+    "rows": 79605,
+    "unique_rows": 79605,
+    "total_weight": 5481513548856123248,
+    "peak": "10000000000073148",
+    "peak_locations": [
+      "16"
+    ],
+    "max_knot": "10000000000073148",
+    "coverage": "2398162177624553921/2560000000018725888",
+    "ppb": 936782100
+  },
+  "t7/9216.json": {
+    "kind": "lower",
+    "sha256": "f47b439e7e0560c519a18cadb7a48aac9e867ba52c234ea0e62d8962fe593986",
+    "bytes": 6952320,
+    "marks": 7,
+    "span": 9216,
+    "rows": 107186,
+    "unique_rows": 107186,
+    "total_weight": 4111134503882539001,
+    "peak": "10000000000071566",
+    "peak_locations": [
+      "29"
+    ],
+    "max_knot": "10000000000071566",
+    "coverage": "28777941527177773007/30720000000219850752",
+    "ppb": 936781950
+  },
+  "upper/t6-3072.json": {
+    "kind": "upper",
+    "marks": 6,
+    "grid": 3072,
+    "minimum": 9999999999997,
+    "all_patterns": 2291100419601665,
+    "coverage": "20020638011581425/20479999999993856",
+    "floor_ppb": 977570215,
+    "ceil_ppb": 977570216,
+    "sha256": "8211beeb3c5487961d59575ce7966f130388e7ad40385fa0779dd1411545021c"
+  },
+  "upper/t7-3072.json": {
+    "kind": "upper",
+    "marks": 7,
+    "grid": 3072,
+    "minimum": 9999999999996,
+    "all_patterns": 1175334515255654145,
+    "coverage": "6395102930026965/6826666666663936",
+    "floor_ppb": 936782655,
+    "ceil_ppb": 936782656,
+    "sha256": "9a046b6c2b8fb946d9f238ef3d9f92d8a4caa12c2bee771d67a44c1796fd37cc"
+  },
+  "upper/t6-4096.json": {
+    "kind": "upper",
+    "marks": 6,
+    "grid": 4096,
+    "minimum": 9999999999996,
+    "all_patterns": 9642912284908545,
+    "coverage": "6673545897312835/6826666666663936",
+    "floor_ppb": 977570199,
+    "ceil_ppb": 977570200,
+    "sha256": "b972661272ae3edb31b1875f58e43782c41e9d2c32ff103ed65aad1c0e1325fb"
+  },
+  "upper/t7-4096.json": {
+    "kind": "upper",
+    "marks": 7,
+    "grid": 4096,
+    "minimum": 9999999999995,
+    "all_patterns": 6592537698782475265,
+    "coverage": "38370616506617409/40959999999979520",
+    "floor_ppb": 936782629,
+    "ceil_ppb": 936782630,
+    "sha256": "98fbdb3c701c20711052cb8f2d52c5f9d6f4673e5f0fba7129b2645bea815436"
+  }
+}

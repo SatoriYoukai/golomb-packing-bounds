@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Golomb ruler packing — Exact lower-bound verifier</title>
+  <style>
+    :root {
+      --paper: #faf8f4;
+      --paper-subtle: #f4f1ea;
+      --paper-tint: #eae5db;
+      --ink: #141413;
+      --ink-secondary: #484640;
+      --ink-muted: #706d65;
+      --rule: #dcd6ca;
+      --rule-strong: #141413;
+      --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", "Songti SC", "STSong", "Noto Serif CJK SC", serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --measure: 1040px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 16px;
+      line-height: 1.55;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+    }
+
+    a {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      text-decoration-thickness: 1px;
+    }
+
+    a:hover {
+      text-decoration-thickness: 2px;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      padding: 0.45rem 0.85rem;
+      background: var(--ink);
+      color: var(--paper);
+      font-size: 0.875rem;
+      text-decoration: none;
+      z-index: 1000;
+    }
+
+    .skip-link:focus {
+      left: 0.75rem;
+      top: 0.75rem;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .page-wrap {
+      max-width: var(--measure);
+      margin: 0 auto;
+      padding: 1.25rem 1.75rem 4rem;
+    }
+
+    /* Single-row editorial header */
+    .top-header {
+      margin-bottom: 0.85rem;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 0.45rem;
+      margin-bottom: 0.65rem;
+      border-bottom: 1px solid var(--rule-strong);
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(1.38rem, 2.3vw, 1.9rem);
+      font-weight: 600;
+      line-height: 1.18;
+      letter-spacing: -0.01em;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.45rem;
+      flex-shrink: 0;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }
+
+    .lang-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      padding: 0.15rem 0.1rem;
+      cursor: pointer;
+    }
+
+    .lang-btn:hover {
+      color: var(--ink);
+    }
+
+    .lang-btn[aria-pressed="true"] {
+      color: var(--ink);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-thickness: 1.5px;
+    }
+
+    .intro-lead {
+      margin: 0;
+      max-width: 78ch;
+      font-family: var(--font-serif);
+      font-size: 0.99rem;
+      line-height: 1.56;
+      color: var(--ink);
+    }
+
+    /* Controls bar */
+    .control-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem 0.5rem;
+      margin: 0.85rem 0 0.95rem;
+    }
+
+    .control-sep {
+      width: 1px;
+      height: 1.25rem;
+      background: var(--rule);
+      margin: 0 0.25rem;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--rule);
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      font-weight: 500;
+      line-height: 1.2;
+      padding: 0.4rem 0.78rem;
+      min-height: 34px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--rule-strong);
+      background: var(--paper-subtle);
+    }
+
+    .btn[aria-pressed="true"],
+    .btn-primary {
+      border-color: var(--rule-strong);
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #2b2a28;
+    }
+
+    .btn-quiet {
+      border-color: var(--rule);
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 0.8125rem;
+      padding: 0.3rem 0.6rem;
+      min-height: 31px;
+    }
+
+    .btn-quiet:hover:not(:disabled) {
+      border-color: var(--rule-strong);
+      color: var(--ink);
+      background: var(--paper-subtle);
+    }
+
+    .btn-quiet[aria-pressed="true"],
+    .btn-quiet[aria-expanded="true"] {
+      border-color: var(--rule-strong);
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    /* Collapsible JSON editor drawer */
+    .json-drawer {
+      margin: 0 0 1rem;
+      padding: 0.85rem 0 0.95rem;
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      background: var(--paper-subtle);
+      padding-left: 1rem;
+      padding-right: 1rem;
+    }
+
+    .editor-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.55rem;
+    }
+
+    .editor-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .editor-meta {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+    }
+
+    .json-textarea {
+      width: 100%;
+      min-height: 185px;
+      resize: vertical;
+      border: 1px solid var(--rule-strong);
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.45;
+      padding: 0.65rem;
+      tab-size: 2;
+    }
+
+    .file-input-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    /* Compact Answer & Notation Band */
+    .summary-band {
+      border-top: 1px solid var(--rule-strong);
+      border-bottom: 1px solid var(--rule);
+      padding: 0.8rem 0 0.85rem;
+      margin-bottom: 1.45rem;
+    }
+
+    .status-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.4rem 1rem;
+      margin-bottom: 0.45rem;
+      min-height: 1.2rem;
+    }
+
+    .status-text {
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+      font-style: italic;
+    }
+
+    .status-text.is-invalid,
+    .status-text.is-dirty {
+      color: var(--ink);
+      font-weight: 600;
+      font-style: normal;
+    }
+
+    .preset-note {
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+    }
+
+    .answer-band {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 1.32fr);
+      gap: 0.85rem 2rem;
+      align-items: start;
+    }
+
+    .answer-primary {
+      min-width: 0;
+    }
+
+    .score-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.4rem 0.55rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .score-figure {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(1.6rem, 2.7vw, 2.1rem);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    .score-unit {
+      font-size: 0.875rem;
+      color: var(--ink-secondary);
+    }
+
+    .score-decimal {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .fraction-line {
+      margin-top: 0.35rem;
+      font-size: 0.875rem;
+      line-height: 1.45;
+    }
+
+    .fraction-sym {
+      font-family: var(--font-serif);
+      color: var(--ink-secondary);
+      margin-right: 0.35rem;
+    }
+
+    .notation-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.4rem 1.1rem;
+      margin: 0;
+      padding-left: 1.25rem;
+      border-left: 1px solid var(--rule);
+    }
+
+    .not-item {
+      min-width: 0;
+    }
+
+    .not-item.not-wide {
+      grid-column: span 3;
+    }
+
+    .not-item.not-span2 {
+      grid-column: span 2;
+    }
+
+    .not-item dt {
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      margin: 0;
+      line-height: 1.3;
+    }
+
+    .not-item dd {
+      margin: 0.05rem 0 0;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .peak-kind-inline {
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      color: var(--ink-secondary);
+      font-style: italic;
+    }
+
+    /* Error / Unverified callouts */
+    .error-box {
+      border-left: 3px solid var(--rule-strong);
+      background: var(--paper-subtle);
+      padding: 0.7rem 0.9rem;
+      margin: 0.35rem 0 0.25rem;
+    }
+
+    .error-box-title {
+      font-weight: 600;
+      font-size: 0.875rem;
+      margin: 0 0 0.25rem;
+    }
+
+    .error-box-msg {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .unverified-note {
+      border-left: 2px solid var(--rule-strong);
+      padding: 0.6rem 0.9rem;
+      font-size: 0.88rem;
+      color: var(--ink-secondary);
+      background: var(--paper-subtle);
+    }
+
+    /* Editorial Sections */
+    .section {
+      margin-bottom: 2.4rem;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .section:last-of-type {
+      border-bottom: 0;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.5rem;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.45rem 1.25rem;
+      margin-bottom: 0.65rem;
+    }
+
+    h2 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    h3 {
+      margin: 0 0 0.5rem;
+      font-family: var(--font-serif);
+      font-size: 1.02rem;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .formula-inline {
+      font-family: var(--font-serif);
+      font-size: 0.94rem;
+      color: var(--ink-secondary);
+    }
+
+    .segmented {
+      display: inline-flex;
+      border: 1px solid var(--rule);
+    }
+
+    .segmented button {
+      appearance: none;
+      border: 0;
+      border-right: 1px solid var(--rule);
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      padding: 0.25rem 0.58rem;
+      min-height: 29px;
+      cursor: pointer;
+    }
+
+    .segmented button:last-child {
+      border-right: 0;
+    }
+
+    .segmented button[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .svg-frame {
+      border: 1px solid var(--rule);
+      background: var(--paper);
+      padding: 0.35rem 0.4rem 0.25rem;
+    }
+
+    .svg-frame svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+      touch-action: pan-y;
+    }
+
+    .curve-interactive {
+      cursor: crosshair;
+    }
+
+    .curve-caption {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.3rem 1rem;
+      padding: 0.35rem 0.2rem 0.05rem;
+      border-top: 1px solid var(--rule);
+      margin-top: 0.25rem;
+      font-size: 0.79rem;
+      color: var(--ink-muted);
+    }
+
+    /* Interval Picker */
+    .interval-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem 0.85rem;
+      margin: 0.75rem 0 1.25rem;
+      padding: 0.55rem 0;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .inline-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .ctrl-label {
+      font-size: 0.8125rem;
+      color: var(--ink-secondary);
+      font-weight: 500;
+    }
+
+    .num-input,
+    .text-input,
+    .select-input {
+      appearance: none;
+      border: 1px solid var(--rule);
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      padding: 0.3rem 0.5rem;
+      min-height: 31px;
+    }
+
+    .num-input:focus,
+    .text-input:focus,
+    .select-input:focus {
+      border-color: var(--rule-strong);
+    }
+
+    .text-input,
+    .select-input {
+      font-family: var(--font-sans);
+    }
+
+    .num-input {
+      width: 5.8rem;
+    }
+
+    .range-wrap {
+      flex: 1 1 190px;
+      display: flex;
+      align-items: center;
+      min-width: 140px;
+    }
+
+    .range-input {
+      width: 100%;
+      accent-color: var(--ink);
+      cursor: pointer;
+    }
+
+    .jump-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    /* Local interval two-column */
+    .interval-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.18fr);
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .formula-box {
+      padding: 0.5rem 0.75rem;
+      border-left: 2px solid var(--rule-strong);
+      background: var(--paper-subtle);
+      margin-bottom: 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    /* Clean academic tables */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    .data-table th,
+    .data-table td {
+      text-align: left;
+      padding: 0.38rem 0.5rem;
+      border-bottom: 1px solid var(--rule);
+      vertical-align: top;
+    }
+
+    .data-table th {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      border-bottom: 1px solid var(--rule-strong);
+      background: transparent;
+    }
+
+    .data-table td.num,
+    .data-table th.num {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .data-table tbody tr:hover {
+      background: var(--paper-subtle);
+    }
+
+    .data-table tbody tr.row-selected {
+      background: var(--paper-tint);
+      font-weight: 600;
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    /* Pattern ruler controls & difference chips */
+    .ruler-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem 1rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .ruler-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem 1.25rem;
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+      margin-bottom: 0.65rem;
+    }
+
+    .gap-chips-wrap {
+      margin-top: 0.85rem;
+    }
+
+    .gap-chips-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.4rem 1rem;
+      margin-bottom: 0.45rem;
+      font-size: 0.8125rem;
+      color: var(--ink-secondary);
+    }
+
+    .gap-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.32rem;
+    }
+
+    .gap-chip {
+      appearance: none;
+      border: 1px solid var(--rule);
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.79rem;
+      font-variant-numeric: tabular-nums;
+      padding: 0.24rem 0.5rem;
+      min-height: 29px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.28rem;
+    }
+
+    .gap-chip:hover {
+      border-color: var(--rule-strong);
+      background: var(--paper-subtle);
+    }
+
+    .gap-chip[aria-pressed="true"] {
+      border-color: var(--rule-strong);
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .gap-chip-mult {
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+    }
+
+    .gap-chip[aria-pressed="true"] .gap-chip-mult {
+      color: var(--paper-tint);
+    }
+
+    .gap-readout {
+      margin-top: 0.7rem;
+      padding: 0.65rem 0.85rem;
+      border-left: 2px solid var(--rule-strong);
+      background: var(--paper-subtle);
+      font-size: 0.84rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem 1.2rem;
+    }
+
+    .gap-readout-lines {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem 1.15rem;
+      align-items: baseline;
+    }
+
+    /* Native details disclosures */
+    .disclosure {
+      margin-top: 0.9rem;
+      border-top: 1px solid var(--rule);
+    }
+
+    .disclosure summary {
+      padding: 0.55rem 0;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--ink);
+      list-style-position: inside;
+    }
+
+    .disclosure summary:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .disclosure-inner {
+      padding: 0.55rem 0 0.9rem;
+    }
+
+    .pattern-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 0.55rem 0.85rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .control-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .control-field label {
+      font-size: 0.76rem;
+      color: var(--ink-secondary);
+    }
+
+    .pattern-browser-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.45rem;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .pager {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .pattern-list-wrap {
+      max-height: 260px;
+      overflow: auto;
+      border: 1px solid var(--rule);
+      background: var(--paper);
+    }
+
+    .row-pick-btn {
+      appearance: none;
+      border: 1px solid var(--rule);
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 0.16rem 0.42rem;
+      cursor: pointer;
+    }
+
+    .row-pick-btn:hover,
+    tr.row-selected .row-pick-btn {
+      border-color: var(--rule-strong);
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .gap-link-btn {
+      appearance: none;
+      border: 0;
+      border-bottom: 1px dotted var(--rule-strong);
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      padding: 0.05rem 0.12rem;
+      cursor: pointer;
+    }
+
+    .gap-link-btn:hover {
+      background: var(--paper-tint);
+      border-bottom-style: solid;
+    }
+
+    /* Mathematical proof prose */
+    .prose-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: 1.5rem 2.25rem;
+      align-items: start;
+    }
+
+    .prose p {
+      margin: 0 0 0.8rem;
+      font-family: var(--font-serif);
+      font-size: 0.98rem;
+      line-height: 1.66;
+    }
+
+    .prose p:last-child {
+      margin-bottom: 0;
+    }
+
+    .display-eq {
+      margin: 0.75rem 0;
+      padding: 0.55rem 0.85rem;
+      border-left: 2px solid var(--rule-strong);
+      background: var(--paper-subtle);
+      font-family: var(--font-serif);
+      font-size: 0.98rem;
+      overflow-x: auto;
+    }
+
+    .aside-notes {
+      padding-left: 1.25rem;
+      border-left: 1px solid var(--rule);
+    }
+
+    .attr-list {
+      margin: 0;
+      padding-left: 1.05rem;
+      font-size: 0.85rem;
+      line-height: 1.58;
+      color: var(--ink-secondary);
+    }
+
+    .attr-list li {
+      margin-bottom: 0.45rem;
+    }
+
+    .site-footer {
+      border-top: 1px solid var(--rule-strong);
+      padding-top: 0.75rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.4rem 1.25rem;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    /* Responsive */
+    @media (max-width: 860px) {
+      .answer-band,
+      .interval-grid,
+      .prose-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .notation-grid {
+        padding-left: 0;
+        border-left: 0;
+        border-top: 1px solid var(--rule);
+        padding-top: 0.7rem;
+      }
+
+      .aside-notes {
+        padding-left: 0;
+        border-left: 0;
+        border-top: 1px solid var(--rule);
+        padding-top: 1rem;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .page-wrap {
+        padding: 0.95rem 0.95rem 3rem;
+      }
+
+      .header-row {
+        gap: 0.6rem;
+      }
+
+      .control-sep {
+        display: none;
+      }
+
+      .btn {
+        min-height: 36px;
+        padding: 0.4rem 0.68rem;
+      }
+
+      .notation-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .not-item.not-wide,
+      .not-item.not-span2 {
+        grid-column: span 2;
+      }
+
+      .num-input {
+        width: 5rem;
+      }
+    }
+
+    @media print {
+      .lang-switch,
+      .control-bar,
+      .json-drawer,
+      .jump-group,
+      .pattern-controls,
+      .pager {
+        display: none !important;
+      }
+      body {
+        background: #ffffff;
+      }
+    }
+    :root {
+      --paper:#fff; --paper-subtle:#f7f7f7; --paper-tint:#ededed;
+      --ink:#161616; --ink-secondary:#393939; --ink-muted:#606060;
+      --rule:#d6d6d6; --rule-strong:#151515;
+    }
+    [hidden] {display:none !important}
+    .header-row {align-items:center; margin-bottom:0.7rem}
+    h1 {font-size:clamp(1.55rem,3vw,2.45rem); font-weight:500; letter-spacing:-.035em}
+    :lang(zh) h1 {font-weight:600; letter-spacing:.015em}
+    .question {display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); align-items:center; gap:2.2rem}
+    .intro-lead {font-size:1.06rem; line-height:1.58; margin:0}
+    .control-bar {align-items:center}
+    #preview {font:inherit; line-height:1.3; background:none; color:var(--ink); border:0; padding:0; cursor:pointer}
+    #preview-svg {display:block; width:100%; height:auto}
+    #preview-caption {font-size:.82rem; color:var(--ink-secondary); text-underline-offset:3px}
+    #preview:hover #preview-caption {text-decoration:underline}
+    #prior {font-size:.92rem; line-height:1.55; margin:.7rem 0 .3rem}
+    #delta {font-variant-numeric:tabular-nums}
+    .prior-ref {font-size:.81rem; color:var(--ink-muted)}
+    #save-certificate {background:none; border:0; font:inherit; font-size:.88rem; padding:.3rem 0; cursor:pointer; text-decoration:underline; text-underline-offset:3px}
+    .prior-ref a, #prior-score {color:inherit; text-decoration-color:#b0b0b0}
+    .prior-ref a:hover, #prior-score:hover {text-decoration-color:var(--ink)}
+    .score-figure {font-family:var(--font-serif); font-size:clamp(2.1rem,3.8vw,3rem); font-weight:500; line-height:1}
+    .score-line {margin-bottom:.55rem}
+    .score-decimal {font-size:.86rem}
+    .fraction-line {display:flex; flex-wrap:wrap; gap:.25rem; align-items:center}
+    .fraction-line .stacked {max-width:100%; display:inline-grid; min-width:0; text-align:center; grid-template-columns:minmax(0,1fr)}
+    .stacked span:first-child {border-bottom:1px solid currentColor; padding-bottom:1px}
+    .stacked span:last-child {padding-top:1px}
+    #peak-rule, #template-note {font-size:.93rem; color:var(--ink-secondary); line-height:1.6}
+    #template-note {margin-block:0 .9rem}
+    .formula-box, .ruler-bar, #ruler-title {overflow-wrap:anywhere}
+    .gap-chip {min-height:36px}
+    #ruler-svg {min-width:0}
+    .fraction-line .mono {font-size:.94rem}
+    .not-item dt {font-size:.81rem}
+    .not-item dd {font-size:.9rem}
+    .notation-grid {gap:.62rem 1rem}
+    #area-note {margin:0 0 .45rem; max-width:90ch; font-size:.95rem; line-height:1.5; color:var(--ink-secondary)}
+    .json-textarea {white-space:pre; overflow-wrap:normal; overflow:auto}
+    :lang(zh) .intro-lead {font-family:var(--font-sans); line-height:1.8}
+    #sec-curve,#sec-pattern {scroll-margin-top:1rem}
+    @media(max-width:740px) {
+      .question {grid-template-columns:minmax(0,1fr); gap:.25rem}
+      .intro-lead {font-size:1rem; line-height:1.52}
+      #preview {margin-inline:auto; width:100%; max-width:460px}
+      .control-bar {gap:.35rem}
+      .control-bar .btn {padding:.4rem .55rem; font-size:.83rem}
+      .control-sep {display:none}
+      #prior {margin:.55rem 0 .05rem}
+      .status-line {margin-bottom:.48rem}
+      .fraction-line .mono {font-size:.86rem}
+      .notation-grid {gap:.5rem .65rem}
+      #save-certificate {min-height:38px}
+      .lang-btn {min-height:36px}
+    }
+    @media(max-width:440px) {
+      .header-row {gap:.55rem}
+      h1 {font-size:clamp(1.18rem,6vw,1.55rem)}
+      .lang-switch {gap:.28rem}
+      .control-bar {display:grid; grid-template-columns:1fr 1fr}
+      .control-bar .btn {min-height:39px}
+      .notation-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+      .not-item.not-wide {grid-column:span 2}
+    }
+    @media(max-width:365px) {
+      .page-wrap {padding-inline:.75rem}
+      .lang-btn {font-size:.78rem}
+      .lang-switch {gap:.18rem}
+    }
+
+  </style>
+</head>
+<body>
+  <noscript>Enable JavaScript to check the certificates locally. 请启用 JavaScript 以在本机核验证书。</noscript>
+  <a class="skip-link" href="#main-content" id="skip-link">Skip to main content</a>
+
+  <div class="page-wrap">
+    <header class="top-header">
+      <div class="header-row">
+        <h1 id="page-title">Golomb ruler packing</h1>
+        <div class="lang-switch" role="group" aria-label="Language" id="lang-group">
+          <button type="button" class="lang-btn" id="btn-lang-en" data-lang="en" aria-pressed="true">English</button>
+          <span aria-hidden="true">·</span>
+          <button type="button" class="lang-btn" id="btn-lang-zh" data-lang="zh" aria-pressed="false">中文</button>
+        </div>
+      </div>
+
+      <div class="question">
+        <p class="intro-lead" id="intro-p1">
+        What fraction of distances 1, &hellip;, <i>U</i> can <i>t</i>-mark Golomb rulers cover when all positive differences within and across rulers are distinct? Writing <i>P</i><sub><i>t</i></sub>(<i>U</i>) for the maximum covered, this page verifies exact witnesses certifying asymptotic lower bounds on lim inf <i>P</i><sub><i>t</i></sub>(<i>U</i>)/<i>U</i>, with no finite threshold or optimality claim.
+      </p>
+        <button type="button" id="preview" hidden>
+          <svg id="preview-svg" aria-hidden="true" viewBox="0 0 420 94"></svg>
+          <span id="preview-caption"></span>
+        </button>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <!-- Top Preset Controls + Check JSON Drawer Trigger -->
+      <div class="control-bar" role="group" aria-label="Witness selection" id="control-bar">
+        <button type="button" class="btn" id="preset-t6" data-preset="t6" aria-pressed="false">6 marks</button>
+        <button type="button" class="btn" id="preset-t7" data-preset="t7" aria-pressed="false">7 marks</button>
+        <button type="button" class="btn" id="preset-example" data-preset="example" aria-pressed="false">Worked example</button>
+        <span class="control-sep" aria-hidden="true"></span>
+        <button type="button" class="btn btn-quiet" id="btn-toggle-json" aria-expanded="false" aria-controls="sec-editor">Check JSON</button>
+      </div>
+
+      <!-- Collapsed JSON Editor Drawer (right beside/under controls) -->
+      <section class="json-drawer hidden" id="sec-editor" aria-labelledby="lbl-json-editor">
+        <div class="editor-toolbar">
+          <div class="editor-actions">
+            <button type="button" class="btn btn-primary" id="btn-verify">Verify JSON</button>
+            <button type="button" class="btn" id="btn-upload">Upload JSON</button>
+            <input type="file" id="file-upload" class="file-input-hidden" accept=".json,application/json,text/plain">
+            <button type="button" class="btn" id="btn-download">Download JSON</button>
+            <button type="button" class="btn btn-quiet" id="btn-reset">Reset</button>
+          </div>
+          <span class="editor-meta" id="editor-meta">0 B / 1,048,576 B</span>
+        </div>
+
+        <label for="json-editor" class="sr-only" id="lbl-json-editor">Witness JSON source</label>
+        <textarea wrap="off" id="json-editor" class="json-textarea" spellcheck="false" autocomplete="off"></textarea>
+
+        <div class="error-box hidden" id="editor-error" role="alert" style="margin-top:0.65rem">
+          <p class="error-box-title" id="editor-error-title">Verification failed</p>
+          <p class="error-box-msg" id="editor-error-msg"></p>
+        </div>
+      </section>
+
+      <!-- Compact Answer & Notation Band (answer leads on mobile) -->
+      <section class="summary-band" id="sec-summary" aria-live="polite" aria-label="Certificate readout">
+        <div class="status-line">
+          <span class="status-text" id="status-badge"></span>
+          <span class="preset-note" id="preset-desc"></span>
+        </div>
+
+        <div class="error-box hidden" id="verify-error" role="alert">
+          <p class="error-box-title" id="error-title">Verification failed</p>
+          <p class="error-box-msg" id="error-msg"></p>
+        </div>
+
+        <div class="unverified-note hidden" id="summary-dirty"></div>
+
+        <div class="answer-band hidden" id="verified-metrics">
+          <div class="answer-primary">
+            <div class="score-line">
+              <span class="score-figure" id="val-score">—</span>
+              <span class="score-unit" id="lbl-ppb">ppb</span>
+              <span class="score-decimal mono" id="val-decimal"></span>
+            </div>
+            <div class="fraction-line">
+              <span class="fraction-sym" id="lbl-exact-frac">CS / (ND) =</span>
+              <span class="mono" id="val-coverage">—</span>
+            </div>
+            <div id="prior" hidden>
+              <strong id="delta"></strong><span id="compared"></span><a id="prior-score" target="_blank" rel="noopener noreferrer"></a>
+              <div class="prior-ref"><a id="source-pin" target="_blank" rel="noopener noreferrer">BeatArXiv c1cbeef</a> · <time id="reference-date" datetime="2026-12-31"></time></div>
+            </div>
+            <button type="button" id="save-certificate" hidden></button>
+          </div>
+
+          <dl class="notation-grid" id="witness-meta">
+            <div class="not-item">
+              <dt id="lbl-meta-marks">Marks t</dt>
+              <dd id="val-marks">—</dd>
+            </div>
+            <div class="not-item">
+              <dt id="lbl-meta-pairs">Pairs C</dt>
+              <dd id="val-pairs">—</dd>
+            </div>
+            <div class="not-item">
+              <dt id="lbl-meta-span">Span N</dt>
+              <dd id="val-span">—</dd>
+            </div>
+            <div class="not-item">
+              <dt id="lbl-meta-patterns">Patterns (full)</dt>
+              <dd id="val-patterns">—</dd>
+            </div>
+            <div class="not-item not-span2">
+              <dt id="lbl-meta-mass">Total weight S</dt>
+              <dd id="val-mass">—</dd>
+            </div>
+            <div class="not-item not-span2">
+              <dt id="lbl-exact-peak">Peak load D</dt>
+              <dd id="val-peak">—</dd>
+            </div>
+            <div class="not-item">
+              <dt id="lbl-meta-bytes">JSON size</dt>
+              <dd id="val-bytes">—</dd>
+            </div>
+            <div class="not-item not-wide">
+              <dt id="lbl-exact-argmax">Peak position u = k + x</dt>
+              <dd id="val-argmax">—</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <!-- Load Curve & Interval Inspector -->
+      <section class="section" id="sec-curve" aria-labelledby="h-curve">
+        <div class="section-head">
+          <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:0.4rem 1rem">
+            <h2 id="h-curve">Load curve</h2>
+            <span class="formula-inline" id="curve-formula-legend">
+              Q<sub>k</sub>(x) = (1 &minus; x)L<sub>k</sub> + xL<sub>k+1</sub> + x(1 &minus; x)(A<sub>k+1</sub> &minus; A<sub>k</sub>)
+            </span>
+          </div>
+          <div class="segmented" role="group" aria-label="Vertical scale" id="scale-group">
+            <button type="button" id="btn-scale-full" data-scale="full" aria-pressed="true">0 – 1</button>
+            <button type="button" id="btn-scale-top" data-scale="top" aria-pressed="false">Top 1%</button>
+          </div>
+        </div>
+
+        <div class="unverified-note hidden" id="curve-unverified"></div>
+
+        <div id="curve-body" class="hidden">
+          <p id="area-note"></p>
+          <div class="svg-frame">
+            <svg id="global-curve-svg" class="curve-interactive" viewBox="0 0 920 290" role="img" aria-label="Global normalized load curve"></svg>
+            <div class="curve-caption">
+              <span id="global-curve-hint">Click or drag along [0, N] to pick an interval [k, k + 1].</span>
+              <span class="mono" id="global-curve-hover"></span>
+            </div>
+          </div>
+
+          <div class="interval-controls">
+            <div class="inline-group">
+              <label for="interval-input" class="ctrl-label" id="lbl-interval-k">Interval k</label>
+              <button type="button" class="btn btn-quiet" id="btn-k-prev" aria-label="Previous interval">&minus;</button>
+              <input type="number" id="interval-input" class="num-input" min="0" max="1" step="1" value="0">
+              <button type="button" class="btn btn-quiet" id="btn-k-next" aria-label="Next interval">+</button>
+            </div>
+
+            <div class="range-wrap">
+              <label for="interval-slider" class="sr-only" id="lbl-interval-slider">Select interval k</label>
+              <input type="range" id="interval-slider" class="range-input" min="0" max="1" step="1" value="0">
+            </div>
+
+            <div class="jump-group">
+              <button type="button" class="btn btn-quiet" id="btn-jump-peak">Global peak</button>
+              <button type="button" class="btn btn-quiet" id="btn-jump-interior">Interior bump</button>
+              <button type="button" class="btn btn-quiet" id="btn-jump-min">Lowest load</button>
+            </div>
+          </div>
+
+          <div class="interval-grid">
+            <div>
+              <h3 id="h-local-plot">Local profile on [k, k + 1]</h3>
+              <div class="svg-frame">
+                <svg id="local-curve-svg" viewBox="0 0 460 270" role="img" aria-label="Local interval quadratic curve"></svg>
+                <div class="curve-caption">
+                  <span id="local-legend">Solid: exact Q<sub>k</sub>(x) · Dashed: linear chord</span>
+                </div>
+              </div>
+              <p id="peak-rule"></p>
+            </div>
+
+            <div>
+              <h3 id="h-local-algebra">Exact interval parameters</h3>
+              <div class="formula-box" id="interval-formula-box"></div>
+              <div class="table-scroll">
+                <table class="data-table" id="interval-table">
+                  <thead>
+                    <tr>
+                      <th id="th-int-qty">Quantity</th>
+                      <th id="th-int-val">Exact value</th>
+                    </tr>
+                  </thead>
+                  <tbody id="interval-tbody"></tbody>
+                </table>
+              </div>
+              <div style="margin-top:0.65rem">
+                <button type="button" class="btn btn-quiet" id="btn-filter-by-k">Show contributors for gap k</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pattern Ruler & Clickable Difference Explorer -->
+      <section class="section" id="sec-pattern" aria-labelledby="h-pattern">
+        <div class="section-head">
+          <h2 id="h-pattern">Pattern ruler</h2>
+          <div class="inline-group" id="pattern-step-bar">
+            <button type="button" class="btn btn-quiet" id="btn-pat-prev" aria-label="Previous pattern">&minus;</button>
+            <label for="pattern-jump" class="ctrl-label" id="lbl-pat-jump">Pattern #</label>
+            <input type="number" id="pattern-jump" class="num-input" min="1" step="1" value="1">
+            <span class="mono" style="font-size:0.82rem;color:var(--ink-muted)" id="pattern-total-label">/ 1</span>
+            <button type="button" class="btn btn-quiet" id="btn-pat-jump">Go</button>
+            <button type="button" class="btn btn-quiet" id="btn-pat-next" aria-label="Next pattern">+</button>
+          </div>
+        </div>
+
+        <div class="unverified-note hidden" id="pattern-unverified"></div>
+
+        <div id="pattern-body" class="hidden">
+          <p id="template-note"></p>
+          <div class="ruler-bar">
+            <h3 id="ruler-title" style="margin:0">Pattern #1</h3>
+            <button type="button" class="btn btn-quiet" id="show-json-row"></button>
+            <button type="button" class="btn btn-quiet hidden" id="btn-clear-gap-hl">Clear selection</button>
+          </div>
+          <div class="ruler-meta" id="ruler-meta"></div>
+
+          <div class="svg-frame">
+            <svg id="ruler-svg" viewBox="0 0 920 205" role="img" aria-label="Pattern plotted on ruler"></svg>
+            <div class="curve-caption">
+              <span id="ruler-hint">Select a difference below to highlight its marks and arcs.</span>
+              <span class="mono" id="ruler-hl-info"></span>
+            </div>
+          </div>
+
+          <!-- Small clickable difference values under ruler -->
+          <div class="gap-chips-wrap">
+            <div class="gap-chips-head">
+              <span id="lbl-gap-chips">Differences d = b<sub>j</sub> &minus; b<sub>i</sub></span>
+            </div>
+            <div class="gap-chips" id="gap-chips" role="group" aria-label="Pattern differences"></div>
+            <div class="gap-readout hidden" id="gap-readout">
+              <div class="gap-readout-lines" id="gap-readout-lines"></div>
+              <button type="button" class="btn btn-quiet" id="btn-gap-to-curve">Inspect on curve</button>
+            </div>
+          </div>
+
+          <!-- Folded pattern contributors browser -->
+          <details class="disclosure" id="contributors-details">
+            <summary id="summary-contributors">Show contributors &amp; pattern list</summary>
+            <div class="disclosure-inner">
+              <div class="pattern-controls">
+                <div class="control-field">
+                  <label for="pattern-filter" id="lbl-pat-filter">Filter</label>
+                  <select id="pattern-filter" class="select-input">
+                    <option value="all" id="opt-filter-all">All patterns</option>
+                    <option value="full" id="opt-filter-full">Full-span only</option>
+                    <option value="short" id="opt-filter-short">Short-span only</option>
+                    <option value="gap-k" id="opt-filter-gap-k">Touches gap k</option>
+                    <option value="gap-k1" id="opt-filter-gap-k1">Touches gap k + 1</option>
+                  </select>
+                </div>
+
+                <div class="control-field">
+                  <label for="pattern-sort" id="lbl-pat-sort">Order</label>
+                  <select id="pattern-sort" class="select-input">
+                    <option value="index" id="opt-sort-index">Input order</option>
+                    <option value="weight-desc" id="opt-sort-weight">Weight (descending)</option>
+                    <option value="span-desc" id="opt-sort-span">Span (descending)</option>
+                  </select>
+                </div>
+
+                <div class="control-field">
+                  <label for="pattern-search" id="lbl-pat-search">Search (# or mark)</label>
+                  <input type="text" id="pattern-search" class="text-input" placeholder="e.g. #1 or 240">
+                </div>
+              </div>
+
+              <div class="pattern-browser-bar">
+                <span id="pattern-count-label"></span>
+                <div class="pager">
+                  <button type="button" class="btn btn-quiet" id="btn-page-prev">Prev</button>
+                  <span class="mono" id="page-indicator">1 / 1</span>
+                  <button type="button" class="btn btn-quiet" id="btn-page-next">Next</button>
+                </div>
+              </div>
+
+              <div class="pattern-list-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th id="th-p-idx">#</th>
+                      <th id="th-p-marks">Pattern marks</th>
+                      <th class="num" id="th-p-weight">Weight</th>
+                      <th class="num" id="th-p-span">Span</th>
+                      <th id="th-p-type">Type</th>
+                    </tr>
+                  </thead>
+                  <tbody id="pattern-list-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </details>
+
+          <!-- Folded detailed tables -->
+          <details class="disclosure" id="decomp-details">
+            <summary id="summary-decomp">Difference contribution table</summary>
+            <div class="disclosure-inner">
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th id="th-d-gap">Gap d</th>
+                      <th id="th-d-pairs">Pairs (i, j)</th>
+                      <th class="num" id="th-d-mult">Count</th>
+                      <th class="num" id="th-d-load">Contribution to L<sub>d</sub></th>
+                      <th class="num" id="th-d-share">Share of L<sub>d</sub></th>
+                      <th class="num" id="th-d-link">Contribution to A<sub>d</sub></th>
+                      <th id="th-d-inspect">Curve</th>
+                    </tr>
+                  </thead>
+                  <tbody id="decomp-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </details>
+
+          <details class="disclosure" id="all-pairs-details">
+            <summary id="summary-all-pairs">All pairwise differences (i &lt; j)</summary>
+            <div class="disclosure-inner">
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th id="th-ap-pair">Pair (i, j)</th>
+                      <th id="th-ap-marks">(b<sub>i</sub>, b<sub>j</sub>)</th>
+                      <th class="num" id="th-ap-diff">Gap b<sub>j</sub> &minus; b<sub>i</sub></th>
+                      <th id="th-ap-role">Role in L and A</th>
+                    </tr>
+                  </thead>
+                  <tbody id="all-pairs-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- Mathematical Proof & Attribution -->
+      <section class="section" id="sec-proof" aria-labelledby="h-proof">
+        <div class="section-head">
+          <h2 id="h-proof">Why the bound holds</h2>
+        </div>
+
+        <div class="prose-grid">
+          <div class="prose" id="proof-prose">
+            <p id="proof-p1"></p>
+            <div class="display-eq" id="proof-eq1">
+              <i>Q</i><sub><i>k</i></sub>(<i>x</i>) = (1 &minus; <i>x</i>)<i>L</i><sub><i>k</i></sub> + <i>x</i><i>L</i><sub><i>k</i>+1</sub> + <i>x</i>(1 &minus; <i>x</i>)(<i>A</i><sub><i>k</i>+1</sub> &minus; <i>A</i><sub><i>k</i></sub>), &emsp; <i>D</i> = max<sub>0 &le; <i>k</i> &lt; <i>N</i>,&nbsp; 0 &le; <i>x</i> &le; 1</sub> <i>Q</i><sub><i>k</i></sub>(<i>x</i>)
+            </div>
+            <p id="proof-p2"></p>
+            <p id="proof-p3"></p>
+            <div class="display-eq" id="proof-eq2">
+              lim inf<sub><i>U</i> &rarr; &infin;</sub> <i>P</i><sub><i>t</i></sub>(<i>U</i>) / <i>U</i> &ge; <i>CS</i> / (<i>ND</i>)
+            </div>
+            <p id="proof-p4"></p>
+          </div>
+
+          <aside class="aside-notes">
+            <h3 id="h-scope-box">Scope</h3>
+            <ul class="attr-list" id="scope-list"></ul>
+
+            <h3 id="h-attr-box" style="margin-top:1.1rem">Attribution &amp; licenses</h3>
+            <ul class="attr-list" id="attr-list"></ul>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span id="footer-left">Offline exact rational verifier · No network requests</span>
+      <span id="footer-right">
+        <a id="footer-link" href="https://github.com/beatarxiv/beatarxiv/blob/c1cbeef96cafa7d02f9193cd6c6af884e6ba817e/papers/golomb-ruler-packing-density-t6/README.md#why-the-certificate-works" target="_blank" rel="noopener noreferrer">BeatArXiv proof notes</a>
+      </span>
+    </footer>
+  </div>
+  <!--SCRIPTS-->
+</body>
+</html>

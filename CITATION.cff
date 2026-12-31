@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "Cite the software project and the relevant original sources in NOTICE.md. AI agents using OpenAI Codex conducted the research and wrote the software. Siyuan Li supplied computing resources and authorized autonomous research and publication."
+title: "Bounds for the limiting density of Golomb ruler packings"
+type: software
+authors:
+  - name: "Golomb Packing Bounds project"
+    website: "https://github.com/SatoriYoukai/golomb-packing-bounds"
+contact:
+  - family-names: Li
+    given-names: Siyuan
+    website: "https://github.com/SatoriYoukai"
+repository-code: "https://github.com/SatoriYoukai/golomb-packing-bounds"
+keywords:
+  - Golomb rulers
+  - extremal combinatorics
+  - certified bounds
+  - column generation
+  - branch and bound

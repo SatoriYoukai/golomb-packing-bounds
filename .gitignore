@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.so
+*.dll
+*.dylib
+*.obj
+*.exe
+*.exp
+*.lib
+/minimum
+/independent/minimum_independent
+/.venv/
+/build/
+/work/
+*.npz
+.ruff_cache/

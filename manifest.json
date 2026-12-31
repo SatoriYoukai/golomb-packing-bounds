@@ -1,0 +1,50 @@
+{
+  "certificates/t6/lower.json": {
+    "kind": "lower",
+    "marks": 6,
+    "grid": 4608,
+    "rows": 8110,
+    "total_weight": 3003093236243488031,
+    "peak": "39413930000251002074071/3941393",
+    "peak_at": "4377969081/3941393",
+    "max_knot": 10000000000037384,
+    "coverage": "59181853298387150104835915/60539796480385539185773056",
+    "floor_ppb": 977569412,
+    "sha256": "0662cf7252176388bfb4f372e69738ca35686a2910c4f9e063ddac3c473ef436"
+  },
+  "certificates/t6/upper.json": {
+    "kind": "upper",
+    "marks": 6,
+    "grid": 2560,
+    "minimum": 9999999999996,
+    "all_patterns": 921640295088513,
+    "coverage": "834193264099931/853333333332992",
+    "floor_ppb": 977570231,
+    "ceil_ppb": 977570232,
+    "sha256": "68313416cd6899bca9ff416c635e8f80923182dd9c07a903b0a31efffd3c352d"
+  },
+  "certificates/t7/lower.json": {
+    "kind": "lower",
+    "marks": 7,
+    "grid": 7936,
+    "rows": 8192,
+    "total_weight": 3540143045554883997,
+    "peak": "10000000000403620",
+    "peak_at": "2",
+    "max_knot": 10000000000403620,
+    "coverage": "74343003956652563937/79360000003203128320",
+    "floor_ppb": 936781803,
+    "sha256": "3da793da2b09ff3991fd8b4881870b59c2ba3e9190a12c112d8530d7ef90016d"
+  },
+  "certificates/t7/upper.json": {
+    "kind": "upper",
+    "marks": 7,
+    "grid": 2560,
+    "minimum": 9999999977057,
+    "all_patterns": 394154832866187393,
+    "coverage": "11990818333490661/12799999970632960",
+    "floor_ppb": 936782684,
+    "ceil_ppb": 936782685,
+    "sha256": "c87ca7179bf10e5ad02f8c6ae940dc50f0142a2aa101aa8ef6f7b7680f8b926d"
+  }
+}

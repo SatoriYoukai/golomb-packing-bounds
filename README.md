@@ -17,7 +17,9 @@ The comparison uses [BeatArXiv at c1cbeef9](https://github.com/beatarxiv/beatarx
 
 ## Larger mixtures and finer prices
 
-The [research appendix](extensions/README.md) narrows the relative widths to at most **0.585515 ppm** for six marks and **0.564624 ppm** for seven. It uses 4096-grid prices and mixtures that exceed the benchmark limits of 8192 rows and one MiB. The table above and the browser checker use the submission-sized files. A [staged numerical replay](benchmarks/replay.md) reproduced the four files in the main manifest byte for byte.
+The [research appendix](extensions/README.md) narrows the relative widths to at most **0.585515 ppm** for six marks and **0.564624 ppm** for seven. It uses 4096-grid prices and mixtures that exceed the benchmark limits of 8192 rows and one MiB. The table above and the lower-bound browser checker use the submission-sized files. A [staged numerical replay](benchmarks/replay.md) reproduced the four files in the main manifest byte for byte.
+
+Recompute both endpoints of the tightest expanded intervals [online](https://satoriyoukai.github.io/golomb-packing-bounds/bounds.html) or [offline in one file](docs/bounds.html) using the best lower and upper certificates and the same branch-and-bound search as the C++ checker.
 
 ## Check a lower bound in a browser
 

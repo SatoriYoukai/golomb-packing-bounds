@@ -13,6 +13,8 @@ The interval endpoints are rounded outward. Widths and relative widths are round
 
 ## Check the bounds
 
+Recompute both endpoints of the tightest expanded intervals [online](https://satoriyoukai.github.io/golomb-packing-bounds/bounds.html) or [offline in one file](../docs/bounds.html) using the best lower and upper certificates and the same branch-and-bound search as the C++ checker.
+
 From the repository root, use Python 3.10 or later. The lower check needs only the standard library.
 
 ~~~sh

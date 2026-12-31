@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="x-dns-prefetch-control" content="off">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src blob:; child-src blob:; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="data:,">
+  <title>Golomb ruler packings · Check both bounds</title>
+  <style><!-- CSS --></style>
+</head>
+<body data-phase="idle">
+  <noscript>Enable JavaScript to check the certificates. 请启用 JavaScript 以核验证书。</noscript>
+  <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+
+  <div class="page">
+    <header class="masthead">
+      <div class="masthead-top">
+        <p class="kicker" data-i18n="kicker">Golomb ruler packings · Expanded bounds</p>
+        <div class="lang-switch" role="group" aria-label="Language" data-i18n-aria="langGroup">
+          <button id="lang-en" class="lang-btn" type="button" aria-pressed="true">EN</button>
+          <button id="lang-zh" class="lang-btn" type="button" aria-pressed="false">中文</button>
+        </div>
+      </div>
+      <h1 data-i18n="title">How many distances can we cover?</h1>
+      <p class="lead" data-i18n="lead">Fix the number of marks per ruler at six or seven. Place the marks at integer positions. No distance may repeat within or across rulers. As the largest allowed distance U grows, what fraction of 1 through U can we cover?</p>
+    </header>
+
+    <main id="main">
+      <!-- Primary action, status, and live progress -->
+      <section class="panel control-panel" aria-labelledby="control-heading">
+        <h2 id="control-heading" class="sr-only" data-i18n="controlHeading">Verification control</h2>
+
+        <div class="action-bar">
+          <div class="action-primary">
+            <button disabled id="run" class="btn btn-primary" type="button" data-i18n="runIdle">Check both intervals</button>
+            <button id="stop" class="btn btn-stop" type="button" hidden disabled data-i18n="stop">Stop</button>
+          </div>
+          <div class="action-secondary">
+            <button id="receipt" class="btn btn-secondary" type="button" hidden disabled data-i18n="downloadReceipt">Save results · JSON</button>
+          </div>
+        </div>
+
+        <div class="status-row" role="status" aria-live="polite">
+          <span id="phase-badge" class="phase-badge">Unchecked</span>
+          <span id="phase-text" class="phase-text">Recompute four bounds offline. You can stop at any time.</span>
+        </div>
+
+        <div id="error-box" class="error-box" role="alert" hidden>
+          <strong data-i18n="errorPrefix">Details</strong>
+          <span id="error-message" class="error-message"></span>
+        </div>
+
+        <div id="progress-panel" class="progress-panel" hidden>
+          <ol class="stages" aria-label="Verification stages" data-i18n-aria="stagesLabel">
+            <li class="stage" data-stage="0">
+              <span class="stage-num">1</span>
+              <span class="stage-name" data-i18n="stage0">Six · lower</span>
+            </li>
+            <li class="stage" data-stage="1">
+              <span class="stage-num">2</span>
+              <span class="stage-name" data-i18n="stage1">Six · upper</span>
+            </li>
+            <li class="stage" data-stage="2">
+              <span class="stage-num">3</span>
+              <span class="stage-name" data-i18n="stage2">Seven · lower</span>
+            </li>
+            <li class="stage" data-stage="3">
+              <span class="stage-num">4</span>
+              <span class="stage-name" data-i18n="stage3">Seven · upper</span>
+            </li>
+          </ol>
+          <div class="progress-stats">
+            <span id="progress-active" class="progress-stats-stage"></span>
+            <span class="progress-stats-metrics">
+              <span id="progress-count" class="mono">0</span>
+              <span id="progress-unit"></span>
+              <span class="dot" aria-hidden="true">·</span>
+              <span id="progress-elapsed" class="mono">0.0 s</span>
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Coverage interval cards -->
+      <section class="results-section" aria-labelledby="results-heading">
+        <div class="section-head">
+          <h2 id="results-heading" data-i18n="resultsHeading">Limiting coverage</h2>
+          <p id="results-note" class="results-note"></p>
+        </div>
+
+        <div class="cards-grid">
+          <!-- t = 6 -->
+          <article id="card-6" class="bound-card" aria-labelledby="card-6-title">
+            <header class="card-head">
+              <h3 id="card-6-title" data-i18n="card6Title">Six marks</h3>
+              <span class="card-status" data-field="status"></span>
+            </header>
+
+            <p class="range"><span data-field="percent-low"></span><span class="range-gap"> – </span><span data-field="percent-high"></span></p>
+            <div class="ruler" aria-hidden="true">
+              <div class="band">
+                <span data-field="floor"></span>
+                <span data-field="ceil"></span>
+              </div>
+              <div class="axis">
+                <span data-field="origin"></span>
+                <span>ppb</span>
+                <span data-field="limit"></span>
+              </div>
+            </div>
+            <div class="interval-metrics">
+              <span><span data-i18n="widthLabel">Width ≤</span> <strong data-field="width_ppb"></strong> ppb</span>
+              <span><span data-i18n="relLabel">Relative ≤</span> <strong data-field="relative_ppm"></strong> ppm</span>
+            </div>
+
+            <div class="exact-block">
+              <div class="exact-row">
+                <span class="exact-label" data-i18n="lowerExact">Exact lower bound</span>
+                <div class="frac-slot" data-field="lower_coverage">—</div>
+              </div>
+              <div class="exact-row">
+                <span class="exact-label" data-i18n="upperExact">Exact upper bound</span>
+                <div class="frac-slot" data-field="upper_coverage">—</div>
+              </div>
+            </div>
+
+            <div class="audit-grid">
+              <div class="audit-group">
+                <h4 class="audit-title"><span data-i18n="lowerAudit">Mixture</span> <code>t6/6912.json</code></h4>
+                <dl class="kv">
+                  <div><dt data-i18n="fRows">Patterns</dt><dd class="mono" data-field="lower_rows">—</dd></div>
+                  <div><dt data-i18n="fSpan">Span</dt><dd class="mono" data-field="lower_span">—</dd></div>
+                  <div><dt data-i18n="fWeight">Total weight</dt><dd class="mono" data-field="lower_weight">—</dd></div>
+                  <div><dt data-i18n="fKnot">Largest knot load</dt><dd class="mono" data-field="lower_knot">—</dd></div>
+                  <div><dt data-i18n="fPeak">Peak load</dt><dd class="mono" data-field="lower_peak">—</dd></div>
+                  <div><dt data-i18n="fPeakLoc">Peak location</dt><dd class="mono" data-field="lower_peak_loc">—</dd></div>
+                </dl>
+              </div>
+              <div class="audit-group">
+                <h4 class="audit-title"><span data-i18n="upperAudit">Prices</span> <code>upper/t6-4096.json</code></h4>
+                <dl class="kv">
+                  <div><dt data-i18n="fGrid">Grid size</dt><dd class="mono" data-field="upper_grid">—</dd></div>
+                  <div><dt data-i18n="fWeighted">Twice the weighted sum</dt><dd class="mono" data-field="upper_sum">—</dd></div>
+                  <div><dt data-i18n="fMinimum">Minimum cost</dt><dd class="mono" data-field="upper_minimum">—</dd></div>
+                  <div><dt data-i18n="fAttained">Minimizing row</dt><dd class="mono" data-field="upper_attained">—</dd></div>
+                  <div><dt data-i18n="fBoxes">Boxes visited</dt><dd class="mono" data-field="upper_boxes">—</dd></div>
+                  <div><dt data-i18n="fAllPatterns">All sorted rows</dt><dd class="mono" data-field="upper_all">—</dd></div>
+                </dl>
+              </div>
+            </div>
+          </article>
+
+          <!-- t = 7 -->
+          <article id="card-7" class="bound-card" aria-labelledby="card-7-title">
+            <header class="card-head">
+              <h3 id="card-7-title" data-i18n="card7Title">Seven marks</h3>
+              <span class="card-status" data-field="status"></span>
+            </header>
+
+            <p class="range"><span data-field="percent-low"></span><span class="range-gap"> – </span><span data-field="percent-high"></span></p>
+            <div class="ruler" aria-hidden="true">
+              <div class="band">
+                <span data-field="floor"></span>
+                <span data-field="ceil"></span>
+              </div>
+              <div class="axis">
+                <span data-field="origin"></span>
+                <span>ppb</span>
+                <span data-field="limit"></span>
+              </div>
+            </div>
+            <div class="interval-metrics">
+              <span><span data-i18n="widthLabel">Width ≤</span> <strong data-field="width_ppb"></strong> ppb</span>
+              <span><span data-i18n="relLabel">Relative ≤</span> <strong data-field="relative_ppm"></strong> ppm</span>
+            </div>
+
+            <div class="exact-block">
+              <div class="exact-row">
+                <span class="exact-label" data-i18n="lowerExact">Exact lower bound</span>
+                <div class="frac-slot" data-field="lower_coverage">—</div>
+              </div>
+              <div class="exact-row">
+                <span class="exact-label" data-i18n="upperExact">Exact upper bound</span>
+                <div class="frac-slot" data-field="upper_coverage">—</div>
+              </div>
+            </div>
+
+            <div class="audit-grid">
+              <div class="audit-group">
+                <h4 class="audit-title"><span data-i18n="lowerAudit">Mixture</span> <code>t7/12288.json</code></h4>
+                <dl class="kv">
+                  <div><dt data-i18n="fRows">Patterns</dt><dd class="mono" data-field="lower_rows">—</dd></div>
+                  <div><dt data-i18n="fSpan">Span</dt><dd class="mono" data-field="lower_span">—</dd></div>
+                  <div><dt data-i18n="fWeight">Total weight</dt><dd class="mono" data-field="lower_weight">—</dd></div>
+                  <div><dt data-i18n="fKnot">Largest knot load</dt><dd class="mono" data-field="lower_knot">—</dd></div>
+                  <div><dt data-i18n="fPeak">Peak load</dt><dd class="mono" data-field="lower_peak">—</dd></div>
+                  <div><dt data-i18n="fPeakLoc">Peak location</dt><dd class="mono" data-field="lower_peak_loc">—</dd></div>
+                </dl>
+              </div>
+              <div class="audit-group">
+                <h4 class="audit-title"><span data-i18n="upperAudit">Prices</span> <code>upper/t7-4096.json</code></h4>
+                <dl class="kv">
+                  <div><dt data-i18n="fGrid">Grid size</dt><dd class="mono" data-field="upper_grid">—</dd></div>
+                  <div><dt data-i18n="fWeighted">Twice the weighted sum</dt><dd class="mono" data-field="upper_sum">—</dd></div>
+                  <div><dt data-i18n="fMinimum">Minimum cost</dt><dd class="mono" data-field="upper_minimum">—</dd></div>
+                  <div><dt data-i18n="fAttained">Minimizing row</dt><dd class="mono" data-field="upper_attained">—</dd></div>
+                  <div><dt data-i18n="fBoxes">Boxes visited</dt><dd class="mono" data-field="upper_boxes">—</dd></div>
+                  <div><dt data-i18n="fAllPatterns">All sorted rows</dt><dd class="mono" data-field="upper_all">—</dd></div>
+                </dl>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Bundled certificates export -->
+      <section class="panel certs-section" aria-labelledby="certs-heading">
+        <h2 id="certs-heading" data-i18n="certsHeading">Check the inputs yourself</h2>
+        <p class="section-intro" data-i18n="certsIntro">Save any of the four embedded certificates. The Python and C++ programs in the appendix can check them independently.</p>
+        <ul class="cert-list">
+          <li class="cert-item">
+            <div class="cert-meta">
+              <code class="cert-path">t6/6912.json</code>
+              <span class="cert-desc" data-i18n="certDesc6L">Six marks · lower bound</span>
+            </div>
+            <button disabled type="button" class="btn btn-small" data-save="t6/6912.json" data-i18n="saveCert">Save JSON</button>
+          </li>
+          <li class="cert-item">
+            <div class="cert-meta">
+              <code class="cert-path">upper/t6-4096.json</code>
+              <span class="cert-desc" data-i18n="certDesc6U">Six marks · upper bound</span>
+            </div>
+            <button disabled type="button" class="btn btn-small" data-save="upper/t6-4096.json" data-i18n="saveCert">Save JSON</button>
+          </li>
+          <li class="cert-item">
+            <div class="cert-meta">
+              <code class="cert-path">t7/12288.json</code>
+              <span class="cert-desc" data-i18n="certDesc7L">Seven marks · lower bound</span>
+            </div>
+            <button disabled type="button" class="btn btn-small" data-save="t7/12288.json" data-i18n="saveCert">Save JSON</button>
+          </li>
+          <li class="cert-item">
+            <div class="cert-meta">
+              <code class="cert-path">upper/t7-4096.json</code>
+              <span class="cert-desc" data-i18n="certDesc7U">Seven marks · upper bound</span>
+            </div>
+            <button disabled type="button" class="btn btn-small" data-save="upper/t7-4096.json" data-i18n="saveCert">Save JSON</button>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Mathematical verifier explanation & scope -->
+      <section class="panel method-section" aria-labelledby="method-heading">
+        <h2 id="method-heading" data-i18n="methodHeading">Where the endpoints come from</h2>
+        <div class="method-grid">
+          <div class="method-block">
+            <h3 data-i18n="mLowerTitle">Lower bound · mix patterns</h3>
+            <p data-i18n="mLowerBody">Mix weighted patterns on a grid of span n. After random offsets, the distances contribute to a load curve. Its peak M lies between knots 1916 and 1917 for six marks, and at knot 16 for seven. The checker tests knots and interior quadratic maxima. With total weight W and P pairs per ruler, the bound is P × W / (n × M).</p>
+          </div>
+          <div class="method-block">
+            <h3 data-i18n="mUpperTitle">Upper bound · price distances</h3>
+            <p data-i18n="mUpperBody">Rounding marks to a grid can merge positions. Charge each pair an integer price for its distance. The search proves the minimum cost B over all sorted rows starting at zero, including ties. It eliminates whole boxes of rows using inequalities or reflection. With n = 4096 and S the price sum counting both ends at half weight, the bound is P × (2S) / (2n × B).</p>
+          </div>
+          <div class="method-block">
+            <h3 data-i18n="mScopeTitle">Reading the bounds</h3>
+            <p data-i18n="mScopeBody">The endpoints round outward. The width and its ratio to the lower bound round up only after exact subtraction and division. A ppm is one part per million. The expanded mixtures exceed the BeatArXiv submission limits. No exact optimum or threshold for finite U follows.</p>
+          </div>
+          <div class="method-block">
+            <h3 data-i18n="mTrustTitle">What this page checks</h3>
+            <p data-i18n="mTrustBody">One local worker checks file hashes and recomputes both ends of each interval with integer arithmetic. The hash checks detect damage to the embedded data and WebAssembly. The mathematical arguments linking these computations to the limiting density are in the project notes.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <nav class="footer-links" aria-label="Source and licenses" data-i18n-aria="footerLinksLabel">
+        <a href="https://github.com/SatoriYoukai/golomb-packing-bounds/blob/main/extensions/README.md" target="_blank" rel="noopener noreferrer" data-i18n="linkAppendix">Expanded appendix</a>
+        <a href="https://github.com/SatoriYoukai/golomb-packing-bounds/blob/main/notes/refinement.md" target="_blank" rel="noopener noreferrer" data-i18n="linkProof">Proof</a>
+        <a href="https://github.com/SatoriYoukai/golomb-packing-bounds/tree/main/browser/bounds" target="_blank" rel="noopener noreferrer" data-i18n="linkSource">Checker source</a>
+        <a href="https://github.com/SatoriYoukai/golomb-packing-bounds/blob/main/NOTICE.md" target="_blank" rel="noopener noreferrer" data-i18n="linkCredits">Credits</a>
+        <a href="https://github.com/SatoriYoukai/golomb-packing-bounds/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" data-i18n="linkLicense">Code · Apache 2.0</a>
+        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" data-i18n="linkData">Data and text · CC BY 4.0</a>
+      </nav>
+      <p class="footer-note" data-i18n="footerNote">This work builds on Alexander Richard Towell’s construction and Xiao Cui’s mixtures. Siyuan Li provided the computing resources and authorized autonomous research and publication. AI agents carried out the research and checks. External peer review remains open.</p>
+    </footer>
+  </div>
+
+  <script type="text/plain" id="kernel"><!-- WORKER --></script>
+  <script type="application/json" id="bundle"><!-- BUNDLE --></script>
+  <script><!-- APP --></script>
+<script type="text/plain" id="license"><!-- LICENSE --></script>
+</body>
+</html>
